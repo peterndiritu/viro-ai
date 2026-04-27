@@ -1,0 +1,6 @@
+{
+  "name": "Viro",
+  "description": "Mobile-first social app combining Instagram feed, TikTok reels, WhatsApp chat, and a Web3 storage node system.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": []
+}
