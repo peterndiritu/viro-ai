@@ -78,6 +78,19 @@ export default function StoryList() {
 }
 
 function StoryViewer({ story, onClose }: { story: Story; onClose: () => void }) {
+  const [reactions, setReactions] = useState<{ id: number; emoji: string }[]>([]);
+  const REACTION_EMOJIS = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
+
+  const sendReaction = (emoji: string) => {
+    const id = Date.now();
+    setReactions(prev => [...prev, { id, emoji }]);
+    
+    // Remote animation from state after 1 second
+    setTimeout(() => {
+      setReactions(prev => prev.filter(r => r.id !== id));
+    }, 1000);
+  };
+
   return (
     <motion.div
       initial={{ opacity: 0, scale: 0.8 }}
@@ -85,7 +98,7 @@ function StoryViewer({ story, onClose }: { story: Story; onClose: () => void }) 
       exit={{ opacity: 0, scale: 1.1 }}
       className="fixed inset-0 z-[100] bg-black"
     >
-      <div className="relative h-full w-full max-w-[480px] mx-auto">
+      <div className="relative h-full w-full max-w-[480px] mx-auto overflow-hidden">
         {/* Progress Bar Container */}
         <div className="absolute top-4 left-4 right-4 flex gap-1 z-50">
           <div className="h-0.5 flex-1 bg-white/30 rounded-full overflow-hidden">
@@ -131,8 +144,37 @@ function StoryViewer({ story, onClose }: { story: Story; onClose: () => void }) 
           />
         </div>
 
+        {/* Floating Reactions Animation */}
+        <AnimatePresence>
+          {reactions.map((r) => (
+            <motion.div
+              key={r.id}
+              initial={{ opacity: 0, y: 0, scale: 0.5, x: 0 }}
+              animate={{ opacity: 1, y: -400, scale: 3, x: (Math.random() - 0.5) * 200 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 1, ease: "easeOut" }}
+              className="absolute bottom-40 left-1/2 -translate-x-1/2 text-4xl z-[60] pointer-events-none select-none"
+            >
+              {r.emoji}
+            </motion.div>
+          ))}
+        </AnimatePresence>
+
+        {/* Quick Reactions Panel */}
+        <div className="absolute bottom-24 left-0 right-0 px-4 grid grid-cols-4 gap-2 z-50">
+          {REACTION_EMOJIS.map((emoji) => (
+            <button
+              key={emoji}
+              onClick={() => sendReaction(emoji)}
+              className="h-10 text-2xl hover:bg-white/10 rounded-xl transition-colors active:scale-75"
+            >
+              {emoji}
+            </button>
+          ))}
+        </div>
+
         {/* Reply Bar */}
-        <div className="absolute bottom-10 left-4 right-4 flex gap-4 items-center z-50">
+        <div className="absolute bottom-8 left-4 right-4 flex gap-4 items-center z-50">
           <div className="flex-1 h-12 bg-white/10 backdrop-blur-md rounded-full border border-white/20 px-6 flex items-center">
             <span className="text-white/60 text-sm">Send message</span>
           </div>
